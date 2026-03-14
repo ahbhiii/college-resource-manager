@@ -1,0 +1,8 @@
+Flask
+pymongo
+flask-wtf
+flask-limiter
+python-dotenv
+werkzeug
+dnspython
+gunicorn
