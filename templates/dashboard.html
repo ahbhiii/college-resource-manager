@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booking Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:#f1f5f9;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 40px;
+  background:white;
+  box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+.logo{
+  font-size:22px;
+  font-weight:700;
+  color:#0066ff;
+}
+nav{
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+nav a{
+  text-decoration:none;
+  color:#333;
+  font-weight:600;
+}
+nav a:hover{
+  color:#0066ff;
+}
+nav form{
+  margin:0;
+}
+nav form button{
+  background:none;
+  border:none;
+  color:#333;
+  font:inherit;
+  font-weight:600;
+  cursor:pointer;
+}
+nav form button:hover{
+  color:#0066ff;
+}
+.container{
+  padding:30px 40px;
+}
+.page-title{
+  margin-bottom:20px;
+}
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:18px;
+  margin-bottom:24px;
+}
+.stat-card{
+  background:white;
+  padding:20px;
+  border-radius:14px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.08);
+}
+.stat-card h3{
+  margin:0 0 10px 0;
+  font-size:16px;
+  color:#475569;
+}
+.stat-card p{
+  margin:0;
+  font-size:30px;
+  font-weight:700;
+  color:#1d4ed8;
+}
+.chart-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  gap:20px;
+}
+.chart-card{
+  background:white;
+  padding:20px;
+  border-radius:14px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.08);
+}
+.chart-card h3{
+  margin:0 0 16px 0;
+  font-size:18px;
+}
+canvas{
+  width:100% !important;
+  height:320px !important;
+}
+@media(max-width:700px){
+  header{
+    flex-direction:column;
+    gap:12px;
+    padding:15px 20px;
+  }
+  .container{
+    padding:20px;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Booking Dashboard</div>
+  <nav>
+    <a href="/home">Home</a>
+    <a href="/booking">Booking</a>
+    <a href="/admin">Admin</a>
+    <a href="/dashboard">Dashboard</a>
+    <form action="/logout" method="POST">
+      <button type="submit">Logout</button>
+    </form>
+  </nav>
+</header>
+
+<div class="container">
+  <h1 class="page-title">Booking Data Visualization</h1>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>Total Bookings</h3>
+      <p id="totalBookings">0</p>
+    </div>
+    <div class="stat-card">
+      <h3>Approved</h3>
+      <p id="approvedCount">0</p>
+    </div>
+    <div class="stat-card">
+      <h3>Rejected</h3>
+      <p id="rejectedCount">0</p>
+    </div>
+    <div class="stat-card">
+      <h3>Pending</h3>
+      <p id="pendingCount">0</p>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Bookings by Resource</h3>
+      <canvas id="resourceChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <h3>Bookings by Date</h3>
+      <canvas id="dateChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <h3>Top Users by Bookings</h3>
+      <canvas id="userChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <h3>Booking Status Overview</h3>
+      <canvas id="statusChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+async function loadDashboardData(){
+  const res = await fetch("/api/admin/dashboard-data");
+  const data = await res.json();
+
+  document.getElementById("totalBookings").innerText = data.summary.total_bookings;
+  document.getElementById("approvedCount").innerText = data.summary.approved;
+  document.getElementById("rejectedCount").innerText = data.summary.rejected;
+  document.getElementById("pendingCount").innerText = data.summary.pending;
+
+  new Chart(document.getElementById("resourceChart"), {
+    type: "bar",
+    data: {
+      labels: data.resource_counts.labels,
+      datasets: [{
+        label: "Bookings",
+        data: data.resource_counts.values
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+
+  new Chart(document.getElementById("dateChart"), {
+    type: "line",
+    data: {
+      labels: data.date_counts.labels,
+      datasets: [{
+        label: "Bookings",
+        data: data.date_counts.values,
+        fill: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+
+  new Chart(document.getElementById("userChart"), {
+    type: "bar",
+    data: {
+      labels: data.top_users.labels,
+      datasets: [{
+        label: "Bookings",
+        data: data.top_users.values
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+
+  new Chart(document.getElementById("statusChart"), {
+    type: "doughnut",
+    data: {
+      labels: ["Approved", "Rejected", "Pending"],
+      datasets: [{
+        data: [
+          data.summary.approved,
+          data.summary.rejected,
+          data.summary.pending
+        ]
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+}
+
+loadDashboardData();
+</script>
+
+</body>
+</html>

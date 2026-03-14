@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>College Library</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+
+    body{
+      font-family:'Poppins',sans-serif;
+      margin:0;
+      background:#f4f6f8;
+    }
+
+    header{
+      background:#2c3e50;
+      color:white;
+      padding:15px 30px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    header h2{
+      margin:0;
+    }
+
+    nav a{
+      color:white;
+      margin-left:20px;
+      text-decoration:none;
+      font-weight:500;
+    }
+
+    .hero{
+      background:url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f") center/cover;
+      height:250px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      color:white;
+      text-align:center;
+    }
+
+    .hero h1{
+      background:rgba(0,0,0,0.5);
+      padding:15px 30px;
+      border-radius:10px;
+    }
+
+    .container{
+      padding:40px;
+      max-width:1000px;
+      margin:auto;
+    }
+
+    .info-box{
+      background:white;
+      padding:25px;
+      margin-bottom:25px;
+      border-radius:10px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .books{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:20px;
+    }
+
+    .book{
+      background:white;
+      padding:15px;
+      border-radius:10px;
+      text-align:center;
+      box-shadow:0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .book img{
+      width:100px;
+      margin-bottom:10px;
+    }
+
+    footer{
+      text-align:center;
+      padding:20px;
+      background:#2c3e50;
+      color:white;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>College Library</h2>
+
+  <nav>
+    <a href="main.html">Home</a>
+    <a href="index.html">Booking</a>
+  </nav>
+</header>
+
+
+<section class="hero">
+  <h1>Welcome to the Digital Library</h1>
+</section>
+
+
+<div class="container">
+
+  <div class="info-box">
+    <h3>Library Information</h3>
+    <p>
+      The college library provides access to thousands of academic books,
+      journals, research papers and digital learning resources to support
+      students and faculty in their academic journey.
+    </p>
+  </div>
+
+  <div class="info-box">
+    <h3>Library Timings</h3>
+    <p>Monday - Friday : 9:00 AM – 6:00 PM</p>
+    <p>Saturday : 9:00 AM – 1:00 PM</p>
+    <p>Sunday : Closed</p>
+  </div>
+
+  <div class="info-box">
+    <h3>Popular Books</h3>
+
+    <div class="books">
+
+      <div class="book">
+        <img src="https://m.media-amazon.com/images/I/81gepf1eMqL.jpg">
+        <p>Introduction to Algorithms</p>
+      </div>
+
+      <div class="book">
+        <img src="https://m.media-amazon.com/images/I/81iqZ2HHD-L.jpg">
+        <p>Computer Networks</p>
+      </div>
+
+      <div class="book">
+        <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80" height="150" width="150">
+        <p>Artificial Intelligence</p>
+      </div>
+
+      <div class="book">
+        <img src="https://m.media-amazon.com/images/I/71KilybDOoL.jpg" height="150" width="150">
+        <p>Data Structures and Algorithms</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h3>Library Services</h3>
+    <ul>
+      <li>Book borrowing and returning</li>
+      <li>Digital research database access</li>
+      <li>Quiet study spaces</li>
+      <li>Computer access for research</li>
+    </ul>
+  </div>
+
+</div>
+
+
+<footer>
+  <p>© 2026 College Resource Management System</p>
+</footer>
+
+</body>
+</html>

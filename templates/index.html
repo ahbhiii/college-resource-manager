@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booking - College Resource Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Poppins',sans-serif;background:#f1f5f9;}
+.navbar{display:flex;justify-content:space-between;align-items:center;padding:15px 40px;background:#1e293b;color:white;box-shadow:0 4px 15px rgba(0,0,0,0.2);position:relative;z-index:1000;}
+.navbar .logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;}
+.navbar nav a{color:white;text-decoration:none;margin-left:20px;font-weight:500;transition:0.3s;}
+.navbar nav a:hover{color:#38bdf8;}
+.navbar nav form button{background:none;border:none;color:white;font:inherit;cursor:pointer;padding:0;}
+.navbar nav form button:hover{color:#38bdf8;}
+.userbar{padding:10px 40px;background:#dbeafe;color:#1d4ed8;font-weight:600;}
+.container{display:flex;gap:30px;padding:40px;}
+.card{background:white;padding:25px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.1);flex:1;}
+.field{margin-top:20px;display:flex;flex-direction:column;}
+.field label{font-weight:600;margin-bottom:5px;}
+.field select,.field input{padding:10px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px;}
+.btn{padding:10px 18px;border:none;border-radius:8px;color:white;font-weight:600;cursor:pointer;transition:0.3s;}
+.btn:hover{transform:scale(1.05);opacity:0.9;}
+.controls-row{display:flex;gap:10px;margin-top:20px;}
+.slots-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-top:20px;}
+.slot{padding:18px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;color:white;font-weight:500;box-shadow:0 4px 12px rgba(0,0,0,0.1);transition:0.3s;}
+.slot.available{background:linear-gradient(135deg,#22c55e,#16a34a);}
+.slot.mine{background:linear-gradient(135deg,#f59e0b,#d97706);}
+.slot.booked{background:linear-gradient(135deg,#ef4444,#dc2626);}
+.slot.confirmed{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+.slot button{padding:6px 12px;border:none;border-radius:6px;cursor:pointer;font-weight:600;}
+.slot.available button{background:white;color:#16a34a;}
+.slot.mine button{background:white;color:#b45309;}
+.slot.booked button{background:#f8fafc;color:#64748b;cursor:not-allowed;}
+.slot.confirmed button{background:white;color:#1d4ed8;cursor:not-allowed;}
+.legend{margin-top:20px;font-weight:500;color:#334155;}
+.notice{margin-top:15px;font-weight:600;color:#1e293b;}
+.toast{
+  position:fixed;
+  top:30px;
+  right:30px;
+  background:white;
+  padding:15px 25px;
+  border-radius:10px;
+  box-shadow:0 8px 25px rgba(0,0,0,0.2);
+  font-weight:500;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  opacity:0;
+  transform:translateY(-20px);
+  transition:0.4s;
+  z-index:9999;
+  pointer-events:none;
+}
+.toast.show{
+  opacity:1;
+  transform:translateY(0);
+  pointer-events:none;
+}
+.toast.success{border-left:6px solid #22c55e;}
+.toast.error{border-left:6px solid #ef4444;}
+
+@media(max-width:900px){
+  .container{flex-direction:column;padding:20px;}
+  .slots-grid{grid-template-columns:1fr;}
+  .navbar{padding:15px 20px;flex-direction:column;gap:10px;}
+  .userbar{padding:10px 20px;}
+}
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">
+    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" width="35" alt="Logo">
+    <span>College Resource Manager</span>
+  </div>
+
+  <nav style="display:flex;align-items:center;gap:20px;">
+    <a href="/home">Home</a>
+    <a href="/booking">Booking</a>
+    {% if role == 'admin' %}
+    <a href="/admin">Admin</a>
+    <a href="/dashboard">Dashboard</a>
+    {% endif %}
+    <form action="/logout" method="POST" style="margin:0;">
+      <button type="submit">Logout</button>
+    </form>
+  </nav>
+</header>
+
+<div class="userbar">Logged in as: {{ username }}</div>
+
+<div class="container">
+  <aside class="card">
+    <h2>Select Resource</h2>
+
+    <div class="field">
+      <label>Select Place</label>
+      <select id="eventSelect">
+        <option value="seminar_hall">Main Seminar Hall</option>
+        <option value="idea_lab">Idea Lab</option>
+        <option value="fab_lab">FAB Lab</option>
+        <option value="volleyball">Volleyball Court</option>
+        <option value="cricket">Cricket Ground</option>
+        <option value="football">Football Ground</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Select Date</label>
+      <input id="dateInput" type="date">
+    </div>
+
+    <div class="field controls-row">
+      <button id="checkBtn" class="btn" style="background:#2563eb">Check Availability</button>
+    </div>
+
+    <div class="notice" id="bookCount"></div>
+  </aside>
+
+  <main class="card">
+    <h2>Available Time Slots</h2>
+    <div id="slotsContainer" class="slots-grid"></div>
+    <div class="legend">🟢 Available &nbsp;&nbsp; 🟠 Your Booking &nbsp;&nbsp; 🔵 Booking Confirmed &nbsp;&nbsp; 🔴 Not Available / Booked</div>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+function showToast(message,type="success"){
+  const toast=document.getElementById("toast");
+  toast.className="toast show " + type;
+  toast.innerHTML=message;
+  setTimeout(()=>{toast.className="toast";},2500);
+}
+
+const TIME_SLOTS = [
+  "9:00 AM - 10:00 AM",
+  "10:15 AM - 11:15 AM",
+  "11:30 AM - 12:30 PM",
+  "01:00 PM - 02:15 PM",
+  "02:45 PM - 03:45 PM",
+  "04:00 PM - 05:00 PM"
+];
+
+const SLOT_START = [9,10.25,11.5,13,14.75,16];
+const eventSelect=document.getElementById('eventSelect');
+const dateInput=document.getElementById('dateInput');
+const checkBtn=document.getElementById('checkBtn');
+const slotsContainer=document.getElementById('slotsContainer');
+const bookCount=document.getElementById('bookCount');
+
+let currentUser = "{{ username }}";
+
+function slotDateTime(dateStr,startHour){
+  let d = new Date(dateStr + "T00:00:00");
+  d.setHours(Math.floor(startHour));
+  d.setMinutes((startHour % 1) * 60);
+  d.setSeconds(0);
+  return d;
+}
+
+async function fetchBookings(resource, dateStr){
+  const res = await fetch(`/api/bookings?resource=${encodeURIComponent(resource)}&date=${encodeURIComponent(dateStr)}`);
+  return await res.json();
+}
+
+async function bookSlot(resource, dateStr, slotIndex, slotLabel){
+  const res = await fetch("/api/bookings", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      resource: resource,
+      date: dateStr,
+      slot_index: slotIndex,
+      slot_label: slotLabel
+    })
+  });
+  return await res.json();
+}
+
+async function cancelSlot(bookingId){
+  const res = await fetch("/api/bookings/cancel", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ booking_id: bookingId })
+  });
+  return await res.json();
+}
+
+async function renderSlots(){
+  const resource = eventSelect.value;
+  const dateStr = dateInput.value;
+
+  slotsContainer.innerHTML = "";
+  if(!dateStr){
+    slotsContainer.innerHTML = "Select date first";
+    return;
+  }
+
+  const data = await fetchBookings(resource, dateStr);
+  const bookings = data.bookings || [];
+
+  TIME_SLOTS.forEach((slotLabel, idx) => {
+    const existing = bookings.find(b => b.slot_index === idx);
+    const slot = document.createElement("div");
+    const time = document.createElement("div");
+    const btn = document.createElement("button");
+
+    time.innerText = slotLabel;
+
+    if(!existing){
+      slot.className = "slot available";
+      btn.innerText = "Book";
+      btn.onclick = async () => {
+        const start = slotDateTime(dateStr, SLOT_START[idx]);
+        if(new Date() > start){
+          showToast("Slot time already passed","error");
+          return;
+        }
+
+        const result = await bookSlot(resource, dateStr, idx, slotLabel);
+        if(result.error){
+          showToast(result.error, "error");
+        }else{
+          showToast(result.message, "success");
+          renderSlots();
+        }
+      };
+    }
+    else if(existing.username === currentUser){
+      if(existing.status === "Approved"){
+        slot.className = "slot confirmed";
+        btn.innerText = "Booking Confirmed";
+        btn.disabled = true;
+      }
+      else if(existing.status === "Rejected"){
+        slot.className = "slot booked";
+        btn.innerText = "Not Available";
+        btn.disabled = true;
+      }
+      else{
+        slot.className = "slot mine";
+        btn.innerText = "Cancel";
+        btn.onclick = async () => {
+          const result = await cancelSlot(existing.id);
+          if(result.error){
+            showToast(result.error, "error");
+          }else{
+            showToast(result.message, "success");
+            renderSlots();
+          }
+        };
+      }
+    }
+    else{
+      slot.className = "slot booked";
+      if(existing.status === "Approved"){
+        btn.innerText = "Confirmed";
+      }else if(existing.status === "Rejected"){
+        btn.innerText = "Not Available";
+      }else{
+        btn.innerText = "Booked";
+      }
+      btn.disabled = true;
+    }
+
+    slot.appendChild(time);
+    slot.appendChild(btn);
+    slotsContainer.appendChild(slot);
+  });
+
+  bookCount.innerText = `Booked slots: ${bookings.length} / ${TIME_SLOTS.length}`;
+}
+
+checkBtn.onclick = renderSlots;
+eventSelect.onchange = renderSlots;
+dateInput.onchange = renderSlots;
+
+(function init(){
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth()+1).padStart(2,'0');
+  const dd = String(today.getDate()).padStart(2,'0');
+  dateInput.value = `${yyyy}-${mm}-${dd}`;
+  renderSlots();
+})();
+</script>
+
+</body>
+</html>

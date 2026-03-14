@@ -1,0 +1,91 @@
+:root {
+  --bg:#f4f7fb;
+  --card:#ffffff;
+  --accent:#2b7cff;
+  --accent-2:#0b6bff;
+  --muted:#6b7280;
+  --success:#16a34a;
+  --danger:#ef4444;
+  --shadow:0 6px 18px rgba(20,24,40,0.06);
+  font-family:Inter,system-ui;
+}
+
+* { box-sizing:border-box }
+
+body {
+  margin:0;
+  background:linear-gradient(180deg,var(--bg),#eef4ff 60%);
+  padding:32px;
+}
+
+.container {
+  max-width:1100px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:380px 1fr;
+  gap:28px;
+}
+
+header { grid-column:1/-1; }
+
+.card {
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:var(--shadow);
+}
+
+.field { margin-bottom:14px; }
+
+label {
+  font-size:13px;
+  color:var(--muted);
+}
+
+select, input {
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid #ddd;
+}
+
+.btn {
+  padding:10px 14px;
+  border:none;
+  border-radius:10px;
+  color:white;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.slots-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:12px;
+}
+
+.slot {
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #eee;
+}
+
+.available { border-left:6px solid var(--success); }
+.booked { border-left:6px solid var(--danger); }
+
+.small-btn {
+  margin-top:6px;
+  padding:6px 8px;
+  border-radius:8px;
+  border:none;
+  font-size:13px;
+  cursor:pointer;
+}
+
+.book-btn { background:var(--accent-2); color:white; }
+.booked-btn { background:#eee; }
+
+.legend {
+  margin-top:12px;
+  font-size:13px;
+}

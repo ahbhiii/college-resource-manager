@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Poppins',sans-serif;background:#f5f7ff;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 40px;background:white;box-shadow:0 3px 10px rgba(0,0,0,0.1);}
+.logo{display:flex;align-items:center;font-size:22px;font-weight:700;color:#0066ff;}
+nav a{margin:0 12px;text-decoration:none;color:#333;font-weight:600;}
+nav a:hover{color:#0066ff;}
+nav form button{background:none;border:none;color:#333;font:inherit;font-weight:600;cursor:pointer;}
+nav form button:hover{color:#0066ff;}
+.container{padding:40px;}
+h1{margin-bottom:20px;}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 6px 20px rgba(0,0,0,0.1);}
+button{background:#0066ff;color:white;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:600;}
+button:hover{background:#004ecc;}
+button.danger{background:#ef4444;}
+button.danger:hover{background:#dc2626;}
+button.approve{background:#22c55e;}
+button.approve:hover{background:#16a34a;}
+button.reject{background:#f59e0b;}
+button.reject:hover{background:#d97706;}
+table{width:100%;border-collapse:collapse;margin-top:15px;}
+th,td{padding:12px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:14px;vertical-align:top;}
+th{background:#f8fafc;}
+.topbar{padding:12px 40px;background:#eaf2ff;color:#1d4ed8;font-weight:600;}
+.empty{color:#666;padding:10px 0;}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.actions input{padding:10px;border:1px solid #cbd5e1;border-radius:8px;}
+.user-booking-box{background:#f8fbff;border:1px solid #dbeafe;border-radius:10px;padding:14px;margin-top:14px;}
+.user-booking-box h4{margin:0 0 10px 0;color:#1d4ed8;}
+.user-booking-box ul{margin:8px 0 0 18px;padding:0;}
+.user-booking-box li{margin-bottom:6px;color:#334155;}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;}
+.badge.admin{background:#fee2e2;color:#b91c1c;}
+.badge.user{background:#dcfce7;color:#166534;}
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:16px;
+  margin-bottom:20px;
+}
+.stat-card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.1);
+  text-align:center;
+}
+.stat-card h4{
+  margin:0 0 10px 0;
+  color:#475569;
+}
+.stat-card p{
+  margin:0;
+  font-size:28px;
+  font-weight:700;
+  color:#1d4ed8;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Admin Dashboard</div>
+  <nav>
+    <a href="/home">Home</a>
+    <a href="/booking">Booking</a>
+    <a href="/dashboard">Dashboard</a>
+    <form action="/logout" method="POST" style="display:inline;">
+      <button type="submit">Logout</button>
+    </form>
+  </nav>
+</header>
+
+<div class="topbar">Logged in as: {{ username }} (Admin)</div>
+
+<div class="container">
+  <h1>Admin Control Panel</h1>
+
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card"><h4>Total Users</h4><p id="totalUsers">0</p></div>
+    <div class="stat-card"><h4>Total Bookings</h4><p id="totalBookings">0</p></div>
+    <div class="stat-card"><h4>Approved</h4><p id="approvedBookings">0</p></div>
+    <div class="stat-card"><h4>Rejected</h4><p id="rejectedBookings">0</p></div>
+    <div class="stat-card"><h4>Pending</h4><p id="pendingBookings">0</p></div>
+  </div>
+
+  <div class="card">
+    <h3>System Controls</h3>
+    <div class="actions">
+      <button class="danger" onclick="resetAllBookings()">Delete All Bookings</button>
+      <button onclick="loadAllData()">Refresh Data</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Reset User Password</h3>
+    <form method="POST" action="/admin/reset_password" class="actions">
+      <input type="text" name="username" placeholder="Username" required>
+      <input type="password" name="password" placeholder="New Password" required>
+      <button type="submit">Reset Password</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Filter Bookings</h3>
+    <div class="actions">
+      <input type="text" id="filterUser" placeholder="Filter by username">
+      <input type="text" id="filterResource" placeholder="Filter by resource">
+      <input type="date" id="filterDate">
+      <button onclick="applyFilters()">Apply Filter</button>
+      <button onclick="clearFilters()">Clear</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Users</h3>
+    <div id="usersWrap" class="empty">Loading users...</div>
+  </div>
+
+  <div class="card">
+    <h3>Bookings</h3>
+    <div id="bookingsWrap" class="empty">Loading bookings...</div>
+  </div>
+
+  <div class="card">
+    <h3>Users With Their Bookings</h3>
+    <div id="userBookingsWrap" class="empty">Loading user booking details...</div>
+  </div>
+</div>
+
+<script>
+let allUsers = [];
+let allBookings = [];
+
+async function loadStats(){
+  const res = await fetch("/api/admin/stats");
+  const stats = await res.json();
+
+  document.getElementById("totalUsers").innerText = stats.total_users || 0;
+  document.getElementById("totalBookings").innerText = stats.total_bookings || 0;
+  document.getElementById("approvedBookings").innerText = stats.approved || 0;
+  document.getElementById("rejectedBookings").innerText = stats.rejected || 0;
+  document.getElementById("pendingBookings").innerText = stats.pending || 0;
+}
+
+async function loadUsers(){
+  const res = await fetch("/api/admin/users");
+  allUsers = await res.json();
+
+  const wrap = document.getElementById("usersWrap");
+
+  if(!allUsers.length){
+    wrap.innerHTML = '<div class="empty">No users found.</div>';
+    return;
+  }
+
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Total Bookings</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  allUsers.forEach(u => {
+    const bookingCount = allBookings.filter(b => b.username === u.username).length;
+    html += `
+      <tr>
+        <td>${u.username}</td>
+        <td><span class="badge ${u.role === 'admin' ? 'admin' : 'user'}">${u.role}</span></td>
+        <td>${bookingCount}</td>
+        <td>${u.username !== "admin" ? `<button class="danger" onclick="deleteUser('${u.username}')">Delete</button>` : "Protected"}</td>
+      </tr>
+    `;
+  });
+
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+function renderBookingsTable(bookings){
+  const wrap = document.getElementById("bookingsWrap");
+
+  if(!bookings.length){
+    wrap.innerHTML = '<div class="empty">No bookings found.</div>';
+    return;
+  }
+
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Resource</th>
+          <th>Date</th>
+          <th>Slot</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  bookings.forEach(b => {
+    html += `
+      <tr>
+        <td>${b.username}</td>
+        <td>${b.resource}</td>
+        <td>${b.date}</td>
+        <td>${b.slot_label}</td>
+        <td>${b.status}</td>
+        <td>${b.created_at || "-"}</td>
+        <td class="actions">
+          <button class="approve" onclick="updateStatus('${b.id}','Approved')">Approve</button>
+          <button class="reject" onclick="updateStatus('${b.id}','Rejected')">Reject</button>
+          <button onclick="updateStatus('${b.id}','Booked')">Pending</button>
+          <button class="danger" onclick="deleteBooking('${b.id}')">Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+async function loadBookings(){
+  const res = await fetch("/api/admin/bookings");
+  allBookings = await res.json();
+  renderBookingsTable(allBookings);
+}
+
+function renderUserBookings(){
+  const wrap = document.getElementById("userBookingsWrap");
+
+  if(!allUsers.length){
+    wrap.innerHTML = '<div class="empty">No users found.</div>';
+    return;
+  }
+
+  let html = "";
+
+  allUsers.forEach(user => {
+    const userBookings = allBookings.filter(b => b.username === user.username);
+
+    html += `
+      <div class="user-booking-box">
+        <h4>${user.username}</h4>
+        <p><strong>Role:</strong> ${user.role}</p>
+        <p><strong>Total Bookings:</strong> ${userBookings.length}</p>
+    `;
+
+    if(userBookings.length === 0){
+      html += `<p>No bookings yet.</p>`;
+    } else {
+      html += `<ul>`;
+      userBookings.forEach(b => {
+        html += `<li><strong>${b.resource}</strong> — ${b.date} — ${b.slot_label} — <strong>Status:</strong> ${b.status}</li>`;
+      });
+      html += `</ul>`;
+    }
+
+    html += `</div>`;
+  });
+
+  wrap.innerHTML = html;
+}
+
+function applyFilters(){
+  const user = document.getElementById("filterUser").value.toLowerCase().trim();
+  const resource = document.getElementById("filterResource").value.toLowerCase().trim();
+  const date = document.getElementById("filterDate").value.trim();
+
+  const filtered = allBookings.filter(b => {
+    const matchUser = !user || b.username.toLowerCase().includes(user);
+    const matchResource = !resource || b.resource.toLowerCase().includes(resource);
+    const matchDate = !date || b.date === date;
+    return matchUser && matchResource && matchDate;
+  });
+
+  renderBookingsTable(filtered);
+}
+
+function clearFilters(){
+  document.getElementById("filterUser").value = "";
+  document.getElementById("filterResource").value = "";
+  document.getElementById("filterDate").value = "";
+  renderBookingsTable(allBookings);
+}
+
+async function deleteUser(username){
+  if(!confirm(`Delete user "${username}" and all their bookings?`)) return;
+
+  const res = await fetch(`/api/admin/users/${encodeURIComponent(username)}`, {
+    method: "DELETE"
+  });
+  const data = await res.json();
+  alert(data.message || data.error);
+  loadAllData();
+}
+
+async function deleteBooking(id){
+  if(!confirm("Delete this booking?")) return;
+
+  const res = await fetch(`/api/admin/bookings/${id}`, {
+    method: "DELETE"
+  });
+  const data = await res.json();
+  alert(data.message || data.error);
+  loadAllData();
+}
+
+async function updateStatus(id, status){
+  const res = await fetch(`/api/admin/bookings/${id}/status`, {
+    method: "PUT",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({status})
+  });
+  const data = await res.json();
+  if(data.error){
+    alert(data.error);
+  } else {
+    loadAllData();
+  }
+}
+
+async function resetAllBookings(){
+  if(!confirm("Delete all bookings?")) return;
+
+  const res = await fetch("/api/admin/reset-bookings", {
+    method: "POST"
+  });
+  const data = await res.json();
+  alert(data.message || data.error);
+  loadAllData();
+}
+
+async function loadAllData(){
+  await loadStats();
+  await loadBookings();
+  await loadUsers();
+  renderUserBookings();
+}
+
+loadAllData();
+</script>
+
+</body>
+</html>

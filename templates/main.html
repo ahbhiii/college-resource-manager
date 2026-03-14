@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Resource Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/homestyle.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .sdg-section{text-align:center;padding:60px 20px;background:#f4f6f8;}
+    .sdg-section h2{margin-bottom:40px;}
+    .sdg-container{display:flex;justify-content:center;gap:30px;flex-wrap:wrap;}
+    .sdg-card{background:white;width:260px;padding:20px;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,0.1);transition:transform 0.3s;}
+    .sdg-card:hover{transform:translateY(-8px);}
+    .sdg-card img{width:120px;margin-bottom:15px;}
+    .sdg-card h3{margin-bottom:10px;}
+    .sdg-card p{font-size:14px;color:#555;}
+    .welcome{padding:12px 20px;background:#eaf2ff;color:#1d4ed8;font-weight:600;text-align:center;}
+    header nav form button{background:none;border:none;color:#333;font:inherit;font-weight:600;cursor:pointer;}
+    header nav form button:hover{color:#0066ff;}
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">
+      <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="College Logo">
+      <span>College Resource Manager</span>
+    </div>
+
+    <nav>
+      <a href="/home"><i class="fa-solid fa-house"></i> Home</a>
+      <a href="/booking"><i class="fa-solid fa-building"></i> Booking</a>
+      {% if username %}
+        {% if role == 'admin' %}
+          <a href="/admin"><i class="fa-solid fa-user-shield"></i> Admin</a>
+          <a href="/dashboard"><i class="fa-solid fa-chart-column"></i> Dashboard</a>
+        {% endif %}
+        <form action="/logout" method="POST" style="display:inline;margin-left:12px;">
+          <button type="submit"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </form>
+      {% else %}
+        <a href="/"><i class="fa-solid fa-user"></i> Login</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% if username %}
+  <div class="welcome">Welcome, {{ username }}{% if role == 'admin' %} (Admin){% endif %}</div>
+  {% endif %}
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Smart College Resource Management</h1>
+      <p>Manage bookings and resources efficiently</p>
+      <input type="text" placeholder="Search resources..." class="search">
+    </div>
+  </section>
+
+  <section class="resources">
+    <h2>College Resources</h2>
+    <div class="cards">
+
+      <div class="card">
+        <img src="https://www.shutterstock.com/image-photo/elementary-school-classroom-without-student-600nw-2644817779.jpg" alt="Classroom">
+        <h3>Classrooms</h3>
+        <p>Manage and allocate classrooms for lectures.</p>
+        <a href="/booking"><button>Book Now</button></a>
+      </div>
+
+      <div class="card">
+        <img src="https://media.istockphoto.com/id/1193288605/photo/computer-and-bookshelves-in-modern-library.jpg?s=612x612&w=0&k=20&c=fSkPFOMdgbF-VE5wsVhb6KF8srgmE0dpBoCu7OsSjJg=" alt="Laboratory">
+        <h3>Laboratories</h3>
+        <p>Monitor lab schedules and equipment.</p>
+        <a href="/booking"><button>Book Now</button></a>
+      </div>
+
+      <div class="card">
+        <img src="https://m.media-amazon.com/images/I/61Mq+Tp6PxL._AC_UF1000,1000_QL80_.jpg" alt="Equipment">
+        <h3>Equipment</h3>
+        <p>Track college equipment usage.</p>
+        <a href="/booking"><button>Book Now</button></a>
+      </div>
+
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=800&q=80" alt="Library">
+        <h3>Library</h3>
+        <p>Manage books and digital resources.</p>
+        <a href="/booking"><button>Book Now</button></a>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="sdg-section">
+    <h2>🌍 Our Project Supports Sustainable Development Goals</h2>
+
+    <div class="sdg-container">
+      <div class="sdg-card">
+        <img src="https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-04.jpg" alt="SDG 4">
+        <h3>SDG 4: Quality Education</h3>
+        <p>Our system improves access to classrooms, labs and learning resources, helping institutions deliver better education.</p>
+      </div>
+
+      <div class="sdg-card">
+        <img src="https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-11.jpg" alt="SDG 11">
+        <h3>SDG 11: Sustainable Communities</h3>
+        <p>Efficient management of college infrastructure contributes to smarter and more sustainable institutional communities.</p>
+      </div>
+
+      <div class="sdg-card">
+        <img src="https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-12.jpg" alt="SDG 12">
+        <h3>SDG 12: Responsible Consumption</h3>
+        <p>Tracking and optimizing resource usage helps reduce wastage of equipment, electricity and infrastructure.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 College Resource Management System</p>
+  </footer>
+</body>
+</html>

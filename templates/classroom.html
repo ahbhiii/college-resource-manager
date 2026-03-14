@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Classroom Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+  font-family:'Poppins',sans-serif;
+  margin:0;
+  background:#f4f6f8;
+}
+
+header{
+  background:#2c3e50;
+  color:white;
+  padding:15px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+nav a{
+  color:white;
+  text-decoration:none;
+  margin-left:20px;
+}
+
+.hero{
+  background:url("https://images.unsplash.com/photo-1580582932707-520aed937b7b") center/cover;
+  height:250px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+}
+
+.hero h1{
+  background:rgba(0,0,0,0.5);
+  padding:15px 30px;
+  border-radius:10px;
+}
+
+.container{
+  padding:40px;
+}
+
+.classrooms{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:25px;
+}
+
+.room-card{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.status{
+  margin-top:10px;
+  font-weight:600;
+}
+
+.available{
+  color:green;
+}
+
+.booked{
+  color:red;
+}
+
+footer{
+  text-align:center;
+  padding:20px;
+  background:#2c3e50;
+  color:white;
+  margin-top:30px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h2>Classroom Management</h2>
+
+<nav>
+<a href="main.html">Home</a>
+<a href="index.html">Bookings</a>
+</nav>
+
+</header>
+
+
+<section class="hero">
+<h1>College Classrooms</h1>
+</section>
+
+
+<div class="container">
+
+<h2>Available Classrooms</h2>
+
+<div class="classrooms">
+
+<div class="room-card">
+<h3>Classroom 101</h3>
+<p>Capacity: 60 Students</p>
+<p>Facilities: Projector, Smart Board</p>
+<p class="status available">Status: Available</p>
+</div>
+
+<div class="room-card">
+<h3>Classroom 102</h3>
+<p>Capacity: 45 Students</p>
+<p>Facilities: Whiteboard, Projector</p>
+<p class="status booked">Status: Booked</p>
+</div>
+
+<div class="room-card">
+<h3>Classroom 201</h3>
+<p>Capacity: 80 Students</p>
+<p>Facilities: Smart Board, Audio System</p>
+<p class="status available">Status: Available</p>
+</div>
+
+<div class="room-card">
+<h3>Classroom 202</h3>
+<p>Capacity: 50 Students</p>
+<p>Facilities: Projector, AC</p>
+<p class="status available">Status: Available</p>
+</div>
+
+</div>
+
+</div>
+
+
+<footer>
+<p>© 2026 College Resource Management System</p>
+</footer>
+
+</body>
+</html>

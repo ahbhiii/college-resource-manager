@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>College Laboratory</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    body{
+      font-family:'Poppins',sans-serif;
+      margin:0;
+      background:#f4f6f8;
+    }
+
+    header{
+      background:#2c3e50;
+      color:white;
+      padding:15px 30px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    header h2{
+      margin:0;
+    }
+
+    nav a{
+      color:white;
+      margin-left:20px;
+      text-decoration:none;
+      font-weight:500;
+    }
+
+    /* Hero section with a working lab image */
+    .hero{
+      background: url("https://www.shutterstock.com/image-photo/modern-medical-research-laboratory-microscope-260nw-1924512428.jpg") center/cover no-repeat;
+      height:250px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      color:white;
+      text-align:center;
+    }
+
+    .hero h1{
+      background:rgba(0,0,0,0.5);
+      padding:15px 30px;
+      border-radius:10px;
+    }
+
+    .container{
+      padding:40px;
+      max-width:1000px;
+      margin:auto;
+    }
+
+    .info-box{
+      background:white;
+      padding:25px;
+      margin-bottom:25px;
+      border-radius:10px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .labs{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:20px;
+    }
+
+    .lab{
+      background:white;
+      padding:15px;
+      border-radius:10px;
+      text-align:center;
+      box-shadow:0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .lab img{
+      width:100px;
+      margin-bottom:10px;
+    }
+
+    footer{
+      text-align:center;
+      padding:20px;
+      background:#2c3e50;
+      color:white;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>College Laboratory</h2>
+
+  <nav>
+    <a href="main.html">Home</a>
+    <a href="index.html">Booking</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Welcome to the College Laboratory</h1>
+</section>
+
+<div class="container">
+
+  <div class="info-box">
+    <h3>Laboratory Overview</h3>
+    <p>
+      The college laboratories provide well-equipped spaces for practical
+      experiments, research projects, and hands-on learning to support
+      students and faculty in scientific and technical education.
+    </p>
+  </div>
+
+  <div class="info-box">
+    <h3>Available Equipment</h3>
+    <p>All equipment can be booked through the system based on availability.</p>
+  </div>
+
+  <div class="info-box">
+    <h3>Popular Equipment</h3>
+
+    <div class="labs">
+
+      <div class="lab">
+        <img src="https://cdn-icons-png.flaticon.com/512/3064/3064197.png" alt="Computer">
+        <p>Computer</p>
+      </div>
+
+      <div class="lab">
+        <img src="https://cdn-icons-png.flaticon.com/512/1041/1041885.png" alt="Projector">
+        <p>Projector</p>
+      </div>
+
+      <div class="lab">
+        <img src="https://cdn-icons-png.flaticon.com/512/1055/1055672.png" alt="Lab Instruments">
+        <p>Lab Instruments</p>
+      </div>
+
+      <div class="lab">
+        <img src="https://cdn-icons-png.flaticon.com/512/1995/1995592.png" alt="Misc Equipment">
+        <p>Misc Equipment</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h3>Laboratory Services</h3>
+    <ul>
+      <li>Booking and returning of equipment</li>
+      <li>Maintenance and availability tracking</li>
+      <li>Access to lab and multimedia equipment</li>
+      <li>Support for academic and research projects</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 College Resource Management System</p>
+</footer>
+
+</body>
+</html>
